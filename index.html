@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bu hafta Damla’ya kaç soru sordun?</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111a33;
+      --text:#e9ecf6;
+      --muted:#aab2d5;
+      --line:#22305c;
+      --good:#43d17a;
+      --bad:#ff5c7a;
+      --btn:#2a3b74;
+      --btn2:#1c2a55;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 700px at 20% 10%, #1a2a60 0%, rgba(26,42,96,0) 55%),
+                  radial-gradient(1000px 600px at 90% 30%, #5a1b4a 0%, rgba(90,27,74,0) 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      padding:28px 14px;
+    }
+    .wrap{max-width:980px;margin:0 auto}
+    header{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+      margin-bottom:16px;
+    }
+    h1{
+      font-size:clamp(22px, 3vw, 34px);
+      margin:0;
+      line-height:1.15;
+      letter-spacing:.2px;
+    }
+    .sub{
+      margin:8px 0 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:16px;
+      overflow:hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:8px;
+    }
+    thead th{
+      text-align:left;
+      font-size:13px;
+      color:var(--muted);
+      font-weight:600;
+      padding:12px 10px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    tbody td{
+      padding:12px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      vertical-align:middle;
+      font-size:15px;
+    }
+    tbody tr:hover{background: rgba(255,255,255,.03)}
+    .name{
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      font-variant-numeric: tabular-nums;
+      font-size:14px;
+    }
+    .pill.good{border-color: rgba(67,209,122,.35)}
+    .pill.bad{border-color: rgba(255,92,122,.35)}
+    .mono{font-variant-numeric: tabular-nums}
+    .actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    button{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:650;
+      letter-spacing:.2px;
+    }
+    button:hover{background: rgba(255,255,255,.10)}
+    button:active{transform: translateY(1px)}
+    .btnPlus{
+      width:44px;
+      height:38px;
+      padding:0;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      background: linear-gradient(180deg, rgba(42,59,116,.9), rgba(28,42,85,.9));
+      border-color: rgba(255,255,255,.14);
+    }
+    .btnPlus:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+    .rowActions{
+      display:flex;
+      gap:8px;
+      justify-content:flex-end;
+      align-items:center;
+    }
+    .smallBtn{
+      height:38px;
+      padding:0 10px;
+      font-size:13px;
+      background: rgba(0,0,0,.18);
+    }
+    .footerNote{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.45;
+    }
+    .topRight{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .weekLabel{
+      font-size:12.5px;
+      color:var(--muted);
+      padding:7px 10px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:999px;
+      background: rgba(0,0,0,.16);
+      user-select:none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Bu hafta Damla’ya kaç soru sordun?</h1>
+        <p class="sub">“+” butonuna basınca kalan hak 1 azalır, sorulan soru sayısı 1 artar. (Cihazında kayıtlı kalır.)</p>
+      </div>
+      <div class="topRight">
+        <div class="weekLabel" id="weekLabel">Hafta: …</div>
+        <button id="resetAllBtn" title="Bu haftaki tüm sayaçları sıfırla">Tümünü Sıfırla</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28%">İsim</th>
+            <th style="width:22%">Kalan soru hakkı</th>
+            <th style="width:22%">Sorulan soru sayısı</th>
+            <th style="width:28%; text-align:right;">İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+
+      <div class="footerNote">
+        Notlar:
+        <ul>
+          <li>Sayacın “haftalık” olmasını istediğin için veri anahtarı haftaya göre tutulur (bu hafta ayrı, gelecek hafta ayrı).</li>
+          <li>Google Drive’da “Önizleme” ile açınca genelde çalışır. Paylaşım linki açıldığında sayaçlar, açan kişinin cihazında ayrı ayrı tutulur.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === Ayarlar ===
+    const PEOPLE = [
+      { name: "Emin",  limit: 25 },
+      { name: "Yasir", limit: 20 },
+      { name: "Özlem", limit: 20 },
+      { name: "Okan",  limit: 20 },
+      { name: "Tuğçe", limit: 20 },
+      { name: "Ekrem", limit: 20 },
+    ];
+
+    // ISO week key (YYYY-Www) -> haftaya göre ayrı kayıt
+    function getISOWeekKey(date = new Date()){
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7; // Mon=1..Sun=7
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum); // nearest Thu
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      const yyyy = d.getUTCFullYear();
+      const ww = String(weekNo).padStart(2, "0");
+      return `${yyyy}-W${ww}`;
+    }
+
+    const WEEK_KEY = getISOWeekKey();
+    const STORAGE_KEY = `damla_soru_sayaci_${WEEK_KEY}`;
+
+    // Varsayılan durum
+    function defaultState(){
+      const state = {};
+      for (const p of PEOPLE){
+        state[p.name] = {
+          remaining: p.limit,
+          asked: 0
+        };
+      }
+      return state;
+    }
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+
+        // Eksik kişi varsa ekle, limitler değiştiyse kalan/asked tutarlı olsun diye minimal düzelt
+        const base = defaultState();
+        for (const p of PEOPLE){
+          if(parsed[p.name] && typeof parsed[p.name].remaining === "number" && typeof parsed[p.name].asked === "number"){
+            base[p.name] = {
+              remaining: parsed[p.name].remaining,
+              asked: parsed[p.name].asked
+            };
+          }
+        }
+        return base;
+      }catch(e){
+        return defaultState();
+      }
+    }
+
+    function saveState(state){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    function render(){
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
+
+      for (const p of PEOPLE){
+        const s = state[p.name];
+        const tr = document.createElement("tr");
+
+        // Name
+        const tdName = document.createElement("td");
+        tdName.innerHTML = `<span class="name">${p.name}</span>`;
+        tr.appendChild(tdName);
+
+        // Remaining
+        const tdRem = document.createElement("td");
+        const remClass = s.remaining > 0 ? "good" : "bad";
+        tdRem.innerHTML = `<span class="pill ${remClass}"><span>🧾</span><span class="mono">${s.remaining}</span></span>`;
+        tr.appendChild(tdRem);
+
+        // Asked
+        const tdAsked = document.createElement("td");
+        tdAsked.innerHTML = `<span class="pill"><span>❓</span><span class="mono">${s.asked}</span></span>`;
+        tr.appendChild(tdAsked);
+
+        // Actions
+        const tdAct = document.createElement("td");
+        tdAct.style.textAlign = "right";
+
+        const wrap = document.createElement("div");
+        wrap.className = "rowActions";
+
+        const plusBtn = document.createElement("button");
+        plusBtn.className = "btnPlus";
+        plusBtn.textContent = "+";
+        plusBtn.title = "1 soru eklensin";
+        plusBtn.disabled = s.remaining <= 0;
+        plusBtn.addEventListener("click", () => {
+          if (state[p.name].remaining <= 0) return;
+          state[p.name].remaining -= 1;
+          state[p.name].asked += 1;
+          saveState(state);
+          render();
+        });
+
+        const undoBtn = document.createElement("button");
+        undoBtn.className = "smallBtn";
+        undoBtn.textContent = "Geri al";
+        undoBtn.title = "Son eklenen soruyu geri al";
+        undoBtn.disabled = s.asked <= 0;
+        undoBtn.addEventListener("click", () => {
+          if (state[p.name].asked <= 0) return;
+          // Limit aşımı olmasın diye maksimuma kadar geri ver
+          const limit = PEOPLE.find(x => x.name === p.name).limit;
+          state[p.name].asked -= 1;
+          state[p.name].remaining = Math.min(limit, state[p.name].remaining + 1);
+          saveState(state);
+          render();
+        });
+
+        const resetBtn = document.createElement("button");
+        resetBtn.className = "smallBtn";
+        resetBtn.textContent = "Sıfırla";
+        resetBtn.title = "Bu kişiyi sıfırla";
+        resetBtn.addEventListener("click", () => {
+          const limit = PEOPLE.find(x => x.name === p.name).limit;
+          state[p.name] = { remaining: limit, asked: 0 };
+          saveState(state);
+          render();
+        });
+
+        wrap.appendChild(undoBtn);
+        wrap.appendChild(resetBtn);
+        wrap.appendChild(plusBtn);
+
+        tdAct.appendChild(wrap);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("weekLabel").textContent = `Hafta: ${WEEK_KEY}`;
+    }
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      state = defaultState();
+      saveState(state);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
